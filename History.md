@@ -7,9 +7,7 @@ To preserve a user's history across runs, you need to connect a few bits.
 
 ## Setting up a user history file.
 
-The *DefaultHistory* class looks for a path to the user history file in the `HISTORY_FILE` variable.
-
-https://github.com/jline/jline3/blob/c6ae2c1295c81893456a38ae69509693a690b50d/reader/src/main/java/org/jline/reader/impl/history/DefaultHistory.java#L52
+The *DefaultHistory* class [looks for a path][use_history_file] to the user history file in the `HISTORY_FILE` variable.
 
 You can set the variable when building your reader.  If you have a
 
@@ -73,9 +71,18 @@ You might put your save call in a `finally` block, in a [shutdown hook][], or si
 
 Beware that if a single user has multiple instances of your program running concurrently, saving history from one could clobber content from another.
 
-This is not usually a problem in practice since the default *History* implementation takes care to only append history entries from the current session:
+This is not usually a problem in practice since the default *History* implementation [takes care][appending_recent_entries] to only append history entries from the current session:
 
-https://github.com/jline/jline3/blob/c6ae2c1295c81893456a38ae69509693a690b50d/reader/src/main/java/org/jline/reader/impl/history/DefaultHistory.java#L231-L236
+> ```java
+>               StandardOpenOption.WRITE, StandardOpenOption.APPEND, StandardOpenOption.CREATE)) {
+>                 for (Entry entry : items.subList(from, items.size())) {
+>                     if (isPersistable(entry)) {
+>                         writer.append(format(entry));
+>                     }
+>                 }
+> ```
 
+[use_history_file]: https://github.com/jline/jline3/blob/c6ae2c1295c81893456a38ae69509693a690b50d/reader/src/main/java/org/jline/reader/impl/history/DefaultHistory.java#L52
 [harawata/appdirs]: https://github.com/harawata/appdirs
 [shutdown hook]: https://docs.oracle.com/en/java/javase/12/docs/api/java.base/java/lang/Runtime.html#addShutdownHook(java.lang.Thread)
+[appending_recent_entries]: https://github.com/jline/jline3/blob/c6ae2c1295c81893456a38ae69509693a690b50d/reader/src/main/java/org/jline/reader/impl/history/DefaultHistory.java#L231-L236
